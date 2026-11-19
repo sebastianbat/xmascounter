@@ -3,46 +3,233 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Christmas Notes</title>
+  <title>Xmas Notes</title>
   <link rel="stylesheet" href="style.css">
   <style>
     body { justify-content: flex-start; padding: 2rem 1rem; box-sizing: border-box; }
-    .notebox, #list { width: min(90vw, 480px); }
-    .notebox { display: flex; flex-direction: column; gap: .75rem; }
-    .notebox textarea {
-      min-height: 120px; resize: vertical;
-      background: #111; color: #eee; font: inherit; padding: .6rem;
-      border: 2px solid rgb(6, 154, 6);
-    }
-    .notebox button, .note button {
-      background: rgb(154, 28, 6); color: #fff; border: 0; font: inherit;
-      font-weight: bold; letter-spacing: 1px; cursor: pointer;
-    }
-    .notebox button { padding: .7rem; }
-    #status { color: #b8b8b8; min-height: 1.2em; }
-    #list { margin-top: 1.5rem; }
-    .note {
-      background: rgba(0,0,0,.8); color: #eee; padding: .8rem; margin-bottom: .8rem;
-      border: 2px dashed rgb(70, 109, 70);
-    }
-    .note .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-    .note .when { font-size: .8rem; color: #888; }
-    .note button { padding: .2rem .6rem; font-size: .8rem; }
-    .note p { white-space: pre-wrap; margin: .4rem 0 0; }
-    .empty { color: #b8b8b8; text-align: center; }
     a { color: rgb(6, 154, 6); }
+
+    /* ---------- Windows 98 window (pure CSS) ---------- */
+    .win-toggle { position: absolute; opacity: 0; pointer-events: none; }
+
+    .window {
+      width: min(92vw, 480px);
+      background: #c0c0c0;
+      padding: 3px;
+      font-family: "MS Sans Serif", "Microsoft Sans Serif", Tahoma, Geneva, sans-serif;
+      font-size: 12px;
+      color: #000;
+      box-shadow:
+        inset -1px -1px #0a0a0a, inset 1px 1px #dfdfdf,
+        inset -2px -2px #808080, inset 2px 2px #fff;
+    }
+
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 2px 3px 4px;
+      background: linear-gradient(90deg, #000080, #1084d0);
+      color: #fff;
+      font-weight: bold;
+      user-select: none;
+    }
+    .title-bar-text { display: flex; align-items: center; gap: 4px; }
+    .title-bar-text::before { content: "🎄"; font-size: 11px; }
+    .title-bar-controls { display: flex; }
+
+    /* Title bar buttons */
+    .tb-btn {
+      position: relative;
+      width: 16px;
+      height: 14px;
+      margin-left: 2px;
+      background: #c0c0c0;
+      cursor: pointer;
+      box-shadow:
+        inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+        inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    }
+    .tb-btn.close { margin-left: 2px; }
+    .tb-btn:active {
+      box-shadow:
+        inset -1px -1px #fff, inset 1px 1px #0a0a0a,
+        inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+    }
+    .tb-btn::before, .tb-btn::after { content: ""; position: absolute; box-sizing: border-box; }
+
+    /* minimize: short bar at the bottom */
+    .tb-btn.min::before { left: 4px; bottom: 3px; width: 6px; height: 2px; background: #000; }
+
+    /* maximize: box with a thick top edge */
+    .tb-btn.max::before {
+      left: 3px; top: 2px; width: 9px; height: 8px;
+      border: 1px solid #000; border-top-width: 2px;
+    }
+
+    /* restore (shown while maximized): two overlapping boxes */
+    #win-max:checked ~ .window .tb-btn.max::before {
+      left: 5px; top: 2px; width: 6px; height: 5px;
+    }
+    #win-max:checked ~ .window .tb-btn.max::after {
+      left: 3px; top: 5px; width: 6px; height: 5px;
+      border: 1px solid #000; border-top-width: 2px; background: #c0c0c0;
+    }
+
+    /* close: disabled (greyed, embossed X) */
+    .tb-btn.close { cursor: default; }
+    .tb-btn.close:active {
+      box-shadow:
+        inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+        inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    }
+    .tb-btn.close::before {
+      content: "✕";
+      inset: 0;
+      display: grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: bold;
+      line-height: 1;
+      color: #808080;
+      text-shadow: 1px 1px #fff;
+    }
+
+    /* keyboard focus on the hidden checkboxes shows on their buttons */
+    #win-min:focus-visible ~ .window .tb-btn.min,
+    #win-max:focus-visible ~ .window .tb-btn.max { outline: 1px dotted #fff; outline-offset: -4px; }
+
+    .window-body { padding: 8px; }
+
+    /* Minimized: collapse to the title bar */
+    #win-min:checked ~ .window { width: 200px; }
+    #win-min:checked ~ .window .window-body { display: none; }
+    /* while minimized, the minimize button becomes "restore" */
+    #win-min:checked ~ .window .tb-btn.min::before {
+      left: 5px; top: 2px; bottom: auto; width: 6px; height: 5px;
+      background: transparent; border: 1px solid #000; border-top-width: 2px;
+    }
+    #win-min:checked ~ .window .tb-btn.min::after {
+      left: 3px; top: 5px; width: 6px; height: 5px;
+      border: 1px solid #000; border-top-width: 2px; background: #c0c0c0;
+    }
+
+    /* Maximized: fill the screen (minimize wins if both are on) */
+    #win-max:checked ~ #win-min:not(:checked) ~ .window {
+      position: fixed;
+      inset: 0;
+      width: auto;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      box-sizing: border-box;
+    }
+    #win-max:checked ~ #win-min:not(:checked) ~ .window .window-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    #win-max:checked ~ #win-min:not(:checked) ~ .window #list { flex: 1; max-height: none; }
+
+    /* ---------- Contents in 98 style ---------- */
+    .field-label { display: block; margin-bottom: 4px; }
+
+    .window textarea {
+      width: 100%;
+      box-sizing: border-box;
+      min-height: 90px;
+      resize: vertical;
+      padding: 3px 4px;
+      background: #fff;
+      color: #000;
+      font: inherit;
+      border: 0;
+      box-shadow:
+        inset -1px -1px #fff, inset 1px 1px #808080,
+        inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+    }
+    .window textarea:focus { outline: none; }
+
+    .row { display: flex; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+
+    .btn98 {
+      min-width: 75px;
+      min-height: 23px;
+      padding: 0 12px;
+      background: #c0c0c0;
+      color: #000;
+      font: inherit;
+      border: 0;
+      cursor: pointer;
+      box-shadow:
+        inset -1px -1px #0a0a0a, inset 1px 1px #fff,
+        inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+    }
+    .btn98:active {
+      box-shadow:
+        inset -1px -1px #fff, inset 1px 1px #0a0a0a,
+        inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+    }
+    .btn98:focus-visible { outline: 1px dotted #000; outline-offset: -4px; }
+    .btn98.small { min-width: 0; min-height: 18px; padding: 0 8px; }
+
+    #status { min-height: 1em; }
+
+    #list {
+      max-height: 320px;
+      overflow-y: auto;
+      padding: 4px;
+      background: #fff;
+      box-shadow:
+        inset -1px -1px #fff, inset 1px 1px #808080,
+        inset -2px -2px #dfdfdf, inset 2px 2px #0a0a0a;
+    }
+    .note { padding: 6px 4px; border-bottom: 1px dotted #808080; }
+    .note:last-child { border-bottom: 0; }
+    .note .top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+    .note .when { color: #808080; }
+    .note p { white-space: pre-wrap; word-wrap: break-word; margin: 4px 0 0; }
+    .empty { color: #808080; text-align: center; margin: 12px 0; }
+
+    .status-bar {
+      margin-top: 6px;
+      padding: 2px 4px;
+      color: #000;
+      box-shadow: inset -1px -1px #dfdfdf, inset 1px 1px #808080;
+    }
   </style>
 </head>
 <body>
   <h1><marquee>Christmas Notes</marquee></h1>
 
-  <form class="notebox" id="noteForm">
-    <textarea id="note" maxlength="5000" required placeholder="write a christmas note..."></textarea>
-    <button type="submit">SAVE</button>
-    <div id="status"></div>
-  </form>
+  <input type="checkbox" id="win-max" class="win-toggle" aria-label="Maximize xmas notes">
+  <input type="checkbox" id="win-min" class="win-toggle" aria-label="Minimize xmas notes">
 
-  <div id="list"></div>
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text">xmas notes</div>
+      <div class="title-bar-controls">
+        <label for="win-min" class="tb-btn min" title="Minimize"></label>
+        <label for="win-max" class="tb-btn max" title="Maximize"></label>
+        <span class="tb-btn close" title="Close (disabled)" aria-disabled="true"></span>
+      </div>
+    </div>
+
+    <div class="window-body">
+      <form id="noteForm">
+        <label class="field-label" for="note">New note:</label>
+        <textarea id="note" maxlength="5000" required placeholder="write a christmas note..."></textarea>
+        <div class="row">
+          <span id="status"></span>
+          <button type="submit" class="btn98">Save</button>
+        </div>
+      </form>
+
+      <div id="list"></div>
+      <div class="status-bar" id="count"></div>
+    </div>
+  </div>
 
   <div class="footer"><a href="index.html">back to countdown</a></div>
 
@@ -53,6 +240,7 @@
     const input = document.getElementById("note");
     const statusEl = document.getElementById("status");
     const list = document.getElementById("list");
+    const countEl = document.getElementById("count");
 
     function load() {
       try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; }
@@ -63,13 +251,14 @@
         localStorage.setItem(KEY, JSON.stringify(notes));
         return true;
       } catch (e) {
-        statusEl.textContent = "couldn't save — this browser is blocking storage :(";
+        statusEl.textContent = "couldn't save — storage is blocked :(";
         return false;
       }
     }
 
     function render() {
       const notes = load();
+      countEl.textContent = notes.length + " note(s)";
       list.innerHTML = "";
       if (!notes.length) {
         list.innerHTML = '<p class="empty">no notes yet</p>';
@@ -85,7 +274,8 @@
         when.className = "when";
         when.textContent = new Date(n.at).toLocaleString();
         const del = document.createElement("button");
-        del.textContent = "delete";
+        del.className = "btn98 small";
+        del.textContent = "Delete";
         del.addEventListener("click", () => {
           if (!confirm("Delete this note?")) return;
           store(load().filter((x) => x.id !== n.id));
