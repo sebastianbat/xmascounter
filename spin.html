@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>☃️</text></svg>">
+    <title>🎄(っ◔◡◔)っ ♥ XMAS SPIN ♥ 🎄</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 95vh;
+            background: #000 url('redsparkle.gif') repeat;
+            font-family: 'Times New Roman', serif;
+        }
+
+        h1 {
+            font-style: italic;
+            font-weight: bold;
+            font-size: 50px;
+            text-align: center;
+            color: #fff;
+        }
+
+        a, a:visited {
+            color: #fff;
+        }
+
+        .container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: min(600px, 90vw);
+            height: min(600px, 90vw);
+        }
+
+        .credits {
+            color: #fff;
+            text-align: center;
+            line-height: 25px;
+            letter-spacing: 1px;
+        }
+
+        .copyright {
+            font-weight: bold;
+            font-style: italic;
+            text-transform: uppercase;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 40px solid #fff;
+            z-index: 10;
+        }
+
+        .center-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: #9d3f01;
+            border: 5px solid #fff;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: bold;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            z-index: 10;
+            font-family: "Times New Roman", serif;
+        }
+
+        .center-button:hover {
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+
+        .center-button:active {
+            transform: translate(-50%, -50%) scale(0.95);
+        }
+
+        .tagline {
+            font-style: italic;
+            letter-spacing: 1px;
+            font-size: 18px;
+            color: #fff;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>SPIN SPIN SPIN</h1>
+
+    <div class="container">
+        <div class="wheel-container">
+            <div class="pointer"></div>
+            <canvas id="wheel" width="600" height="600"></canvas>
+            <button class="center-button" id="spinBtn">SPIN!</button>
+        </div>
+        <div class="result" id="result"></div>
+    </div>
+
+    <audio controls autoplay loop id="music">
+      <source src="makemywishcometrue.mp3" type="audio/mpeg">
+    </audio>
+
+    <p class="tagline">make my wish come true 🦌🛷 ⊹˚꙳⁺⋆₊･*❅</p>
+    <div class="credits"><p>For Jujuba ♥ <br><span class="copyright">© BECA APPROVED 2025</span></p></div>
+    <a href="index.html">back to countdown</a>
+
+<script src="cursor.js"></script>
+<script>
+        // ============ CUSTOMIZE ============
+        const segments = [
+            'Bebida Natalina',
+            'Baking',
+            'Filme de Natal',
+            'Prepare gifts',
+            'Ir lugar decorado',
+            'Journaling',
+            'Presente',
+            'Date de Leitura'
+        ];
+
+        // Christmas color palette
+        const colors = [
+            '#face85',  // Gold
+            '#778830',  // Forest green
+            '#7e3d1c',  // Mute Red
+            '#9d3f01',  // Red
+            '#905d21',  // Coffee
+            '#4e4657',  // Lavander
+            '#b37d62',  // Maroon
+            '#869c74'   // Sea green
+        ];
+        // ===================================================
+
+        const canvas = document.getElementById('wheel');
+        const ctx = canvas.getContext('2d');
+        const spinBtn = document.getElementById('spinBtn');
+        const music = document.getElementById('music');
+
+        let currentRotation = 0;
+        let isSpinning = false;
+
+        function drawWheel() {
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            const radius = canvas.width / 2 - 10;
+            const segmentAngle = (2 * Math.PI) / segments.length;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.save();
+            ctx.translate(centerX, centerY);
+            ctx.rotate(currentRotation);
+
+            // Draw segments (offset by -90 degrees to align with top pointer)
+            for (let i = 0; i < segments.length; i++) {
+                const startAngle = i * segmentAngle - Math.PI / 2;
+                const endAngle = startAngle + segmentAngle;
+
+                // Draw segment
+                ctx.beginPath();
+                ctx.arc(0, 0, radius, startAngle, endAngle);
+                ctx.lineTo(0, 0);
+                ctx.fillStyle = colors[i % colors.length];
+                ctx.fill();
+                ctx.strokeStyle = '#fff';
+                ctx.lineWidth = 5;
+                ctx.stroke();
+
+                // Draw text
+                ctx.save();
+                ctx.rotate(startAngle + segmentAngle / 2);
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 20px Times New Roman';
+                ctx.fillText(segments[i], radius * 0.65, 0);
+                ctx.restore();
+            }
+
+            // Draw outer circle
+            ctx.beginPath();
+            ctx.arc(0, 0, radius, 0, 2 * Math.PI);
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 5;
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 'Presente' can't be picked until December 15 (viewer's local date)
+        function isLocked(segment) {
+            const now = new Date();
+            const beforeDec15 = now.getMonth() < 11 || now.getDate() < 15;
+            return segments[segment] === 'Presente' && beforeDec15;
+        }
+
+        // Index of the segment under the top pointer for a given wheel rotation
+        function segmentAt(rotation) {
+            const segmentAngle = (2 * Math.PI) / segments.length;
+            const angle = ((-rotation % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+            return Math.floor(angle / segmentAngle);
+        }
+
+        function spinWheel() {
+            if (isSpinning) return;
+
+            // Browsers often block autoplay, so start the song on the first spin
+            if (music.paused) music.play().catch(() => {});
+
+            isSpinning = true;
+
+            const spinTime = 4000;
+            const startRotation = currentRotation;
+            let spinRotation;
+            do {
+                spinRotation = Math.random() * 360 + 2160; // At least 6 full rotations with more randomness
+            } while (isLocked(segmentAt(startRotation + spinRotation * Math.PI / 180)));
+            const startTime = Date.now();
+
+            function animate() {
+                const now = Date.now();
+                const elapsed = now - startTime;
+                const progress = Math.min(elapsed / spinTime, 1);
+
+                // Easing function for smooth deceleration
+                const easeOut = 1 - Math.pow(1 - progress, 3);
+
+                currentRotation = startRotation + (spinRotation * easeOut * Math.PI / 180);
+                drawWheel();
+
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    isSpinning = false;
+                }
+            }
+
+            animate();
+        }
+
+        spinBtn.addEventListener('click', spinWheel);
+
+        // Initial draw
+        drawWheel();
+    </script>
+</body>
+</html>

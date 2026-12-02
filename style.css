@@ -5,6 +5,14 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  background-color: #000;
+  background-image: url(spark.gif);
+  background-repeat: repeat;
+}
+
+h1 {
+  font-size: 3rem;
+  color: rgb(6, 154, 6);
 }
 
 .countdown {
@@ -14,9 +22,71 @@ body {
 
 .unit {
   text-align: center;
+  color: rgb(70, 109, 70);
+  letter-spacing: 1px;
+  font-size: 1.5rem;
 }
 
 .unit div {
-  font-size: 2rem;
+  font-size: 3.5rem;
   font-weight: bold;
+  color: rgb(154, 28, 6)!important;
+}
+
+.footer {
+  margin-top: 2rem;
+  color: #b8b8b8;
+  letter-spacing: 1px;
+}
+a, a:visited {
+  color: #fff;
+}
+
+audio {
+  margin-top: 1rem;
+}
+
+.floating-wheel {
+  position: fixed;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  text-decoration: none;
+  animation: wheel-float 3s ease-in-out infinite alternate;
+  z-index: 100;
+}
+
+.click-me {
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.wheel {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 1px solid #fff;
+  background: conic-gradient(#face85 0 12.5%, #778830 0 25%, #7e3d1c 0 37.5%, #9d3f01 0 50%,
+    #905d21 0 62.5%, #4e4657 0 75%, #b37d62 0 87.5%, #869c74 0 100%);
+  animation: wheel-spin 4s linear infinite;
+}
+
+.floating-wheel:hover .wheel {
+  animation-duration: 1s;
+}
+
+@keyframes wheel-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@keyframes wheel-float {
+  to {
+    translate: 0 -12px;
+  }
 }
