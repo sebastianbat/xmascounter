@@ -32,3 +32,17 @@ function makeSnow(count) {
 }
 
 makeSnow(60);
+
+// Autoplay the song. Chrome may block sound until the first interaction,
+// so if it does, start it on the first click/tap/keypress anywhere.
+const music = document.getElementById("music");
+const unlockEvents = ["pointerdown", "keydown", "touchstart"];
+
+function startMusicOnInteraction() {
+  unlockEvents.forEach((e) => document.removeEventListener(e, startMusicOnInteraction));
+  music.play().catch(() => {});
+}
+
+music.play().catch(() => {
+  unlockEvents.forEach((e) => document.addEventListener(e, startMusicOnInteraction));
+});
