@@ -1,6 +1,6 @@
 {
-  "name": "Christmas Countdown !! ଘ(੭´꒳`)°* ੈ‧₊˚",
-  "short_name": "Xmas",
+  "name": "juju xmas counter",
+  "short_name": "juju xmas counter",
   "start_url": "index.html",
   "scope": "./",
   "display": "standalone",
