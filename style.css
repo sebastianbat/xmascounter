@@ -4,37 +4,50 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: safe center;
+  box-sizing: border-box;
+  padding: 1rem 1rem 9rem;
+  overflow-x: hidden;
   background-color: #000;
   background-image: url(spark.gif);
   background-repeat: repeat;
 }
 
 h1 {
-  font-size: 3rem;
+  width: 100%;
+  font-size: clamp(2rem, 6vw, 4.5rem);
   color: rgb(6, 154, 6);
+}
+
+.bunnies {
+  width: clamp(200px, 30vw, 380px);
+  height: auto;
 }
 
 .countdown {
   display: flex;
-  gap: 2rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(1rem, 4vw, 4rem);
 }
 
 .unit {
   text-align: center;
   color: rgb(70, 109, 70);
   letter-spacing: 1px;
-  font-size: 1.5rem;
+  font-size: clamp(1.1rem, 2.5vw, 2rem);
 }
 
 .unit div {
-  font-size: 3.5rem;
+  font-size: clamp(3rem, 9vw, 7rem);
   font-weight: bold;
   color: rgb(154, 28, 6)!important;
 }
 
 .footer {
   margin-top: 2rem;
+  font-size: clamp(1rem, 1.8vw, 1.4rem);
+  text-align: center;
   color: #b8b8b8;
   letter-spacing: 1px;
 }
@@ -44,6 +57,7 @@ a, a:visited {
 
 audio {
   margin-top: 1rem;
+  max-width: 100%;
 }
 
 .floating-wheel {
