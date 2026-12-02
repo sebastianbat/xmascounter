@@ -90,3 +90,24 @@ audio {
     translate: 0 -12px;
   }
 }
+
+.snowflake {
+  position: fixed;
+  top: -20px;
+  color: #fff;
+  pointer-events: none;
+  animation: snow-fall linear infinite;
+  z-index: 50;
+}
+
+@keyframes snow-fall {
+  to {
+    transform: translate(30px, calc(100vh + 40px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake {
+    display: none;
+  }
+}
